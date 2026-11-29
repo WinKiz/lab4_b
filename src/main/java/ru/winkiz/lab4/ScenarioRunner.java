@@ -41,10 +41,12 @@ final class ScenarioRunner {
         return new Run(scenario, receivers).execute();
     }
 
+    // Здесь собраны клиенты, счётчики и сигналы одного прогона.
     private final class Run {
         final int scenario;
         final int[] counts;
         final int total;
+        // Новая очередь для каждого прогона изолирует его от предыдущих запусков.
         final String queue = "lab4-" + UUID.randomUUID();
         final List<BrokerClient> clients = new ArrayList<>();
         final List<Thread> workers = new ArrayList<>();
@@ -53,12 +55,20 @@ final class ScenarioRunner {
         final AtomicInteger sent = new AtomicInteger();
         final AtomicLong start = new AtomicLong();
         final AtomicReference<Exception> error = new AtomicReference<>();
+        // await() ждёт сигнал, countDown() подаёт его. После сигнала latch остаётся открытым.
+        // sendTogether: отправители ждут, пока execute() подготовит их и подаст старт.
         final CountDownLatch sendTogether = new CountDownLatch(1);
+        // started: execute() ждёт, пока первый отправитель установит время начала.
         final CountDownLatch started = new CountDownLatch(1);
+        // halfSent: в S1 execute() ждёт сигнала отправителя о первых 500 сообщениях.
         final CountDownLatch halfSent = new CountDownLatch(1);
+        // receiverReady: в S1 отправитель ждёт, пока execute() подключит получателя.
         final CountDownLatch receiverReady = new CountDownLatch(1);
+        // done: execute() ждёт, пока record() учтёт ожидаемое количество сообщений.
         final CountDownLatch done = new CountDownLatch(1);
+        // extra: execute() недолго ждёт сигнала record() о сообщении сверх ожидаемого.
         final CountDownLatch extra = new CountDownLatch(1);
+        // В S2 обработка текущего кадра даёт разрешение на отправку следующего.
         final Semaphore consumed = new Semaphore(0);
         volatile boolean firstClosed;
         volatile boolean stopping;
@@ -71,6 +81,7 @@ final class ScenarioRunner {
             this.scenario = scenario;
             counts = new int[receivers];
             total = scenario == 3 ? 2000 : 1000;
+            // Фиксированный seed даёт одни и те же сообщения при повторных измерениях.
             Random random = new Random(42);
             for (int id = 0; id < total; id++) {
                 messages.add(id + ":Привет 🌍\n" + random.nextInt());
@@ -89,15 +100,20 @@ final class ScenarioRunner {
                     BrokerClient sender = connect(SENDER);
                     worker(() -> send(sender, offset));
                 }
+                // Все отправители созданы: разрешаем им начать работу.
                 sendTogether.countDown();
+                // Ждём, пока хотя бы один отправитель зафиксирует время начала.
                 if (!started.await(10, TimeUnit.SECONDS)) {
                     throw new TimeoutException("Sender did not start");
                 }
                 if (scenario == 1) {
+                    // Подключаем получателя, когда первые 500 сообщений уже отправлены.
                     await(halfSent);
                     startReceiver(0);
+                    // Сообщаем отправителю S1, что получатель подключён.
                     receiverReady.countDown();
                 }
+                // Ждём все ожидаемые сообщения или сигнал об ошибке.
                 await(done);
                 // Небольшое окно для обнаружения лишних кадров после достижения цели.
                 if (error.get() == null) {
@@ -132,8 +148,10 @@ final class ScenarioRunner {
         }
 
         private void send(BrokerClient sender, int from) throws Exception {
+            // Ждём разрешения от execute(), затем фиксируем время начала.
             sendTogether.await();
             start.compareAndSet(0, System.nanoTime());
+            // Сообщаем execute(), что отправитель начал работу.
             started.countDown();
             for (int i = from; i < from + 1000; i++) {
                 if (remaining() <= 0) {
@@ -143,6 +161,7 @@ final class ScenarioRunner {
                 sender.send(messages.get(i));
                 sent.incrementAndGet();
                 if (scenario == 1 && i == 499) {
+                    // Сообщаем execute() о первых 500 и ждём подключения R1.
                     halfSent.countDown();
                     await(receiverReady);
                 }
@@ -162,6 +181,7 @@ final class ScenarioRunner {
                 record(index, batch.getFirst());
                 if (scenario == 2 && !firstClosed) {
                     if (index == 0 && counts[0] == 250) {
+                        // Отключаем R1 до того, как отправитель пошлёт следующий кадр.
                         client.disconnectReceiver(Duration.ofNanos(remaining()));
                         firstClosed = true;
                         consumed.release();
@@ -173,6 +193,7 @@ final class ScenarioRunner {
         }
 
         private synchronized void record(int index, String message) {
+            // Получатели обновляют общие счётчики по очереди.
             counts[index]++;
             received++;
             int separator = message.indexOf(':');
@@ -181,6 +202,7 @@ final class ScenarioRunner {
                 if (id < 0 || id >= total) {
                     wrong++;
                 } else {
+                    // add вернёт false, если ID уже встречался.
                     if (!seen.add(id)) {
                         duplicates++;
                     }
@@ -193,14 +215,17 @@ final class ScenarioRunner {
             }
             if (received == total) {
                 lastDelivery = System.nanoTime();
+                // Сообщаем execute(), что получено ожидаемое количество.
                 done.countDown();
             }
             if (received > total) {
+                // Будим execute(), если пришло лишнее сообщение.
                 extra.countDown();
             }
         }
 
         private long remaining() {
+            // Общий лимит отсчитывается от первой отправки, а не от каждого ожидания.
             return Math.max(0, TIME_LIMIT - (System.nanoTime() - start.get()));
         }
 
@@ -211,13 +236,16 @@ final class ScenarioRunner {
         }
 
         private void fail(Exception reason) {
+            // Сохраняем первую ошибку, чтобы её показал итог сценария.
             error.compareAndSet(null, reason);
+            // При ошибке будим execute(), чтобы он мог перейти к завершению.
             halfSent.countDown();
             done.countDown();
             extra.countDown();
         }
 
         private void worker(Task task) {
+            // Отдельный поток выполняет переданную задачу отправки или приёма.
             Thread thread = Thread.ofPlatform().name("lab4-worker").start(() -> {
                 try {
                     task.run();
@@ -232,6 +260,7 @@ final class ScenarioRunner {
 
         private void stop() throws InterruptedException {
             stopping = true;
+            // Закрываем сокеты и будим потоки, которые могли ждать сигнала теста.
             for (BrokerClient client : clients) {
                 try {
                     client.close();
@@ -255,6 +284,7 @@ final class ScenarioRunner {
 
     @FunctionalInterface
     private interface Task {
+        // Задача может сообщить об ошибке коду, который запустил поток.
         void run() throws Exception;
     }
 }

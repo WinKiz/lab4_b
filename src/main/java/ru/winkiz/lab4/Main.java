@@ -11,6 +11,7 @@ public final class Main {
             int port = args.length > 1 ? Integer.parseInt(args[1]) : 1111;
             boolean passed = true;
             ScenarioRunner runner = new ScenarioRunner(host, port);
+            // Запускаем все сценарии по порядку, даже если один закончился ошибкой.
             for (int scenario = 1; scenario <= 3; scenario++) {
                 int receivers = scenario;
                 passed &= print("S" + scenario, runner.run(scenario, receivers));
@@ -19,6 +20,7 @@ public final class Main {
                 passed = measure(runner);
             }
             System.out.println(passed ? "TOTAL PASS" : "TOTAL FAIL");
+            // Код выхода позволяет проверить итог из терминала или скрипта.
             System.exit(passed ? 0 : 1);
         } catch (Exception e) {
             System.err.println(e);
@@ -58,6 +60,7 @@ public final class Main {
 
     private static boolean repeat(ScenarioRunner runner, int scenario, int receivers, String label,
                                   PrintWriter measurements, PrintWriter shares) throws InterruptedException {
+        // Прогрев выводится в консоль. В CSV идут пять следующих измерений.
         boolean passed = print(label + " warm-up", runner.run(scenario, receivers));
         for (int run = 1; run <= 5; run++) {
             ScenarioRunner.Result r = runner.run(scenario, receivers);
