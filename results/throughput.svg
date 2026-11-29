@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" role="img" aria-label="Пропускная способность по числу получателей">
+<rect width="680" height="360" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#17304a">
+<text x="28" y="34" font-size="22" font-weight="bold">Пропускная способность по числу получателей</text>
+<text x="28" y="58" font-size="13">тыс. сообщ./с · медиана пяти прогонов</text>
+<path d="M76 292H650" stroke="#dae4ee"/><text x="68" y="297" text-anchor="end" font-size="13">0</text>
+<path d="M76 248.8H650" stroke="#dae4ee"/><text x="68" y="253.8" text-anchor="end" font-size="13">25</text>
+<path d="M76 205.6H650" stroke="#dae4ee"/><text x="68" y="210.6" text-anchor="end" font-size="13">50</text>
+<path d="M76 162.4H650" stroke="#dae4ee"/><text x="68" y="167.4" text-anchor="end" font-size="13">75</text>
+<path d="M76 119.19999999999999H650" stroke="#dae4ee"/><text x="68" y="124.19999999999999" text-anchor="end" font-size="13">100</text>
+<path d="M76 76H650" stroke="#dae4ee"/><text x="68" y="81" text-anchor="end" font-size="13">125</text>
+<rect x="98.4" y="119.00624627199997" width="70" height="172.99375372800003" fill="#087c87"/><text x="133.4" y="111.00624627199997" font-size="14" text-anchor="middle">100,1</text><text x="133.4" y="316" font-size="14" text-anchor="middle">1</text>
+<rect x="213.2" y="142.584303424" width="70" height="149.415696576" fill="#087c87"/><text x="248.2" y="134.584303424" font-size="14" text-anchor="middle">86,5</text><text x="248.2" y="316" font-size="14" text-anchor="middle">2</text>
+<rect x="328" y="122.47106080000003" width="70" height="169.52893919999997" fill="#087c87"/><text x="363" y="114.47106080000003" font-size="14" text-anchor="middle">98,1</text><text x="363" y="316" font-size="14" text-anchor="middle">3</text>
+<rect x="442.8" y="170.101257088" width="70" height="121.89874291199999" fill="#087c87"/><text x="477.8" y="162.101257088" font-size="14" text-anchor="middle">70,5</text><text x="477.8" y="316" font-size="14" text-anchor="middle">4</text>
+<rect x="557.6" y="225.96123654399997" width="70" height="66.03876345600003" fill="#087c87"/><text x="592.6" y="217.96123654399997" font-size="14" text-anchor="middle">38,2</text><text x="592.6" y="316" font-size="14" text-anchor="middle">6</text>
+</g>
+</svg>

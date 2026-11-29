@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" role="img" aria-label="Время доставки по сценариям">
+<rect width="680" height="360" fill="white"/>
+<g font-family="Arial, sans-serif" fill="#17304a">
+<text x="28" y="34" font-size="22" font-weight="bold">Время доставки по сценариям</text>
+<text x="28" y="58" font-size="13">мс · медиана пяти прогонов</text>
+<path d="M76 292H650" stroke="#dae4ee"/><text x="68" y="297" text-anchor="end" font-size="13">0</text>
+<path d="M76 248.8H650" stroke="#dae4ee"/><text x="68" y="253.8" text-anchor="end" font-size="13">15</text>
+<path d="M76 205.6H650" stroke="#dae4ee"/><text x="68" y="210.6" text-anchor="end" font-size="13">30</text>
+<path d="M76 162.4H650" stroke="#dae4ee"/><text x="68" y="167.4" text-anchor="end" font-size="13">45</text>
+<path d="M76 119.19999999999999H650" stroke="#dae4ee"/><text x="68" y="124.19999999999999" text-anchor="end" font-size="13">60</text>
+<path d="M76 76H650" stroke="#dae4ee"/><text x="68" y="81" text-anchor="end" font-size="13">75</text>
+<rect x="136.66666666666669" y="242.0968" width="70" height="49.9032" fill="#087c87"/><text x="171.66666666666669" y="234.0968" font-size="14" text-anchor="middle">17,3</text><text x="171.66666666666669" y="316" font-size="14" text-anchor="middle">S1</text>
+<rect x="328" y="119.146432" width="70" height="172.853568" fill="#087c87"/><text x="363" y="111.146432" font-size="14" text-anchor="middle">60</text><text x="363" y="316" font-size="14" text-anchor="middle">S2</text>
+<rect x="519.3333333333333" y="233.288608" width="70" height="58.71139199999999" fill="#087c87"/><text x="554.3333333333333" y="225.288608" font-size="14" text-anchor="middle">20,4</text><text x="554.3333333333333" y="316" font-size="14" text-anchor="middle">S3</text>
+</g>
+</svg>
