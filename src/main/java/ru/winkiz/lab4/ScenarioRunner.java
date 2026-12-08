@@ -84,7 +84,7 @@ final class ScenarioRunner {
             // Фиксированный seed даёт одни и те же сообщения при повторных измерениях.
             Random random = new Random(42);
             for (int id = 0; id < total; id++) {
-                messages.add(id + ":Привет 🌍\n" + random.nextInt());
+                messages.add(id + ":Привет \n" + random.nextInt());
             }
         }
 
